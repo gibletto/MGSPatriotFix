@@ -47,6 +47,9 @@ const std::vector<std::pair<wxString, std::vector<Field>>> kTabs = {
         { (MGS4), ConfigKeys::Ds3Support_Section, ConfigKeys::Ds3Support_Setting, ConfigKeys::Ds3Support_Help, ConfigKeys::Ds3Support_Tooltip,
           std::nullopt, false, Field::Bool, false },
 
+        { (MGS4), ConfigKeys::ImproveGyro_Section, ConfigKeys::ImproveGyro_Setting, ConfigKeys::ImproveGyro_Help, ConfigKeys::ImproveGyro_Tooltip,
+          std::nullopt, false, Field::Bool, false },
+
 
     }},
     { wxString("MGSPatriotFix / Internal"), {

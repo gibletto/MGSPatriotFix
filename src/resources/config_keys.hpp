@@ -39,6 +39,11 @@ namespace ConfigKeys
     constexpr const char* Ds3Support_Section = "Controller Settings";
     constexpr const char* Ds3Support_Setting = "Enable DS3 Support";
     constexpr const char* Ds3Support_Help = "";
+    constexpr const char* ImproveGyro_Section = "Controller Settings";
+    constexpr const char* ImproveGyro_Setting = "Improve Gyro";
+    constexpr const char* ImproveGyro_Help = "";
+    constexpr const char* ImproveGyro_Tooltip = "Gyro when used as Mouse Input does not allow all Controller binds to work, this allows them to function side by side";
+
     constexpr const char* Ds3Support_Tooltip = "Restores pressure controls, rumble and shake for Dualshock 3 controllers.\n"
                                                "\n"
                                                "Any pressure supporting button bound will use analog values.";

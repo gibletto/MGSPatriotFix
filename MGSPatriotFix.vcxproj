@@ -15,6 +15,7 @@
     <ClCompile Include="src\fixes\pressure_inputs.cpp" />
     <ClCompile Include="src\fixes\ds3_rumble.cpp" />
     <ClCompile Include="src\fixes\pad_motion.cpp" />
+    <ClCompile Include="src\fixes\gyro_input.cpp" />
     <ClCompile Include="src\warnings\background_shuffle_warning.cpp" />
     <ClCompile Include="src\resources\input_handler.cpp" />
     <ClCompile Include="src\resources\config.cpp" />
@@ -65,6 +66,7 @@
     <ClInclude Include="src\fixes\pressure_inputs.hpp" />
     <ClInclude Include="src\fixes\ds3_rumble.hpp" />
     <ClInclude Include="src\fixes\pad_motion.hpp" />
+    <ClInclude Include="src\fixes\gyro_input.hpp" />
     <ClInclude Include="src\resources\d3d11_text_overlay.hpp" />
     <ClInclude Include="src\resources\game_defines.hpp" />
     <ClInclude Include="src\resources\game_funcs.hpp" />

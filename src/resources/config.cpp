@@ -1,8 +1,9 @@
-#include "stdafx.h"
+﻿#include "stdafx.h"
 
 #include "common.hpp"
 #include "config.hpp"
 #include "pressure_inputs.hpp"
+#include "gyro_input.hpp"
 
 #include "inipp/inipp.h"
 
@@ -245,6 +246,9 @@ void Config::Read()
 
     ConfigHelper::getValue(ini, ConfigKeys::Ds3Support_Section, ConfigKeys::Ds3Support_Setting, PressureInputs::bEnabled);
     LOG_CONFIG(ConfigKeys::Ds3Support_Section, ConfigKeys::Ds3Support_Setting, PressureInputs::bEnabled);
+
+    ConfigHelper::getValue(ini, ConfigKeys::ImproveGyro_Section, ConfigKeys::ImproveGyro_Setting, GyroInput::bEnabled);
+    LOG_CONFIG(ConfigKeys::ImproveGyro_Section, ConfigKeys::ImproveGyro_Setting, GyroInput::bEnabled);
 
     ConfigHelper::getValue(ini, ConfigKeys::SaveFileReadOnlyWarning_Section, ConfigKeys::SaveFileReadOnlyWarning_Setting, CheckGamesaveFolderWritable::bCheckSaveFilesReadOnly);
     LOG_CONFIG(ConfigKeys::SaveFileReadOnlyWarning_Section, ConfigKeys::SaveFileReadOnlyWarning_Setting, CheckGamesaveFolderWritable::bCheckSaveFilesReadOnly);

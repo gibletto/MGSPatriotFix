@@ -18,6 +18,7 @@
 
 #include "resolution_scaling_fixes.hpp"
 #include "graphics_tuning.hpp"
+#include "gyro_input.hpp"
 #include "launcher_skips_and_starts.hpp"
 #include "pressure_inputs.hpp"
 #include "pad_motion.hpp"
@@ -160,6 +161,7 @@ namespace
             INITIALIZE(PressureInputs::Initialize());
             INITIALIZE(PadMotion::Initialize());
             INITIALIZE(Ds3Rumble::Initialize());
+            INITIALIZE(GyroInput::Initialize());
 
         }
         else if (eGameType & MGSPW)
