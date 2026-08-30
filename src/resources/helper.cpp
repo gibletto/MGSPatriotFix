@@ -232,6 +232,33 @@ namespace Memory
         return foundPattern;
     }
 
+    // Signatures name instructions, and the code is a small part of the file - a couple of dozen
+    // megabytes against six hundred - so only the executable sections are worth walking.
+    std::vector<std::pair<std::uint8_t*, size_t>> ExecutableSections(void* module)
+    {
+        std::vector<std::pair<std::uint8_t*, size_t>> out;
+        auto* dosHeader = reinterpret_cast<PIMAGE_DOS_HEADER>(module);
+        auto* ntHeaders = reinterpret_cast<PIMAGE_NT_HEADERS>(
+            reinterpret_cast<std::uint8_t*>(module) + dosHeader->e_lfanew);
+        auto* section = IMAGE_FIRST_SECTION(ntHeaders);
+        for (WORD i = 0; i < ntHeaders->FileHeader.NumberOfSections; ++i, ++section)
+        {
+            if ((section->Characteristics & IMAGE_SCN_MEM_EXECUTE) == 0)
+            {
+                continue;
+            }
+            const size_t size = section->Misc.VirtualSize ? section->Misc.VirtualSize
+                                                          : section->SizeOfRawData;
+            out.emplace_back(reinterpret_cast<std::uint8_t*>(module) + section->VirtualAddress, size);
+        }
+        if (out.empty())
+        {
+            out.emplace_back(reinterpret_cast<std::uint8_t*>(module),
+                ntHeaders->OptionalHeader.SizeOfImage);
+        }
+        return out;
+    }
+
     std::uint8_t* PatternScanUnique(void* module, const char* signature, const char* prefix)
     {
         auto* dosHeader = reinterpret_cast<PIMAGE_DOS_HEADER>(module);
@@ -254,31 +281,40 @@ namespace Memory
         std::uint8_t* first = nullptr;
         std::uint8_t* second = nullptr;
 
-        for (size_t i = 0; i + patternBytes.size() <= sizeOfImage; ++i)
+        for (const auto& [start, size] : ExecutableSections(module))
         {
-            bool found = true;
-            for (size_t j = 0; j < patternBytes.size(); ++j)
+            if (size < patternBytes.size())
             {
-                if (patternBytes[j] != -1 && scanBytes[i + j] != static_cast<std::uint8_t>(patternBytes[j]))
+                continue;
+            }
+            for (size_t i = 0; i + patternBytes.size() <= size; ++i)
+            {
+                bool found = true;
+                for (size_t j = 0; j < patternBytes.size(); ++j)
                 {
-                    found = false;
-                    break;
+                    if (patternBytes[j] != -1 && start[i + j] != static_cast<std::uint8_t>(patternBytes[j]))
+                    {
+                        found = false;
+                        break;
+                    }
                 }
-            }
+                if (!found)
+                {
+                    continue;
+                }
 
-            if (!found || !IsExecutable(scanBytes + i))
+                if (first == nullptr)
+                {
+                    first = start + i;
+                    continue;
+                }
+                second = start + i;
+                break;
+            }
+            if (second != nullptr)
             {
-                continue;
+                break;
             }
-
-            if (first == nullptr)
-            {
-                first = scanBytes + i;
-                continue;
-            }
-
-            second = scanBytes + i;
-            break;
         }
 
         if (first == nullptr)
@@ -313,21 +349,27 @@ namespace Memory
         const std::vector<int> patternBytes = PatternToBytes(signature);
         auto* scanBytes = reinterpret_cast<std::uint8_t*>(module);
 
-        for (size_t i = 0; i + patternBytes.size() <= sizeOfImage; ++i)
+        for (const auto& [start, size] : ExecutableSections(module))
         {
-            bool found = true;
-            for (size_t j = 0; j < patternBytes.size(); ++j)
+            if (size < patternBytes.size())
             {
-                if (patternBytes[j] != -1 && scanBytes[i + j] != static_cast<std::uint8_t>(patternBytes[j]))
-                {
-                    found = false;
-                    break;
-                }
+                continue;
             }
-
-            if (found)
+            for (size_t i = 0; i + patternBytes.size() <= size; ++i)
             {
-                matches.push_back(scanBytes + i);
+                bool found = true;
+                for (size_t j = 0; j < patternBytes.size(); ++j)
+                {
+                    if (patternBytes[j] != -1 && start[i + j] != static_cast<std::uint8_t>(patternBytes[j]))
+                    {
+                        found = false;
+                        break;
+                    }
+                }
+                if (found)
+                {
+                    matches.push_back(start + i);
+                }
             }
         }
 

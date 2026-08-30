@@ -27,6 +27,9 @@ namespace Memory
 
     std::vector<std::uint8_t*> FindMultiplePatternMatches(void* module, const char* signature);
 
+    // The module's code, so a scan for instructions need not walk the whole image.
+    std::vector<std::pair<std::uint8_t*, size_t>> ExecutableSections(void* module);
+
     bool IsReadable(const void* ptr, size_t size);
 
     bool IsWritable(const void* ptr, size_t size);
